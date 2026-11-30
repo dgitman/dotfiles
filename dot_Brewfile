@@ -63,28 +63,6 @@ brew "emacs"
 brew "cask"
 # Manage your dotfiles across multiple diverse machines, securely
 brew "chezmoi"
-# C port of the HdrHistogram
-brew "hdrhistogram_c"
-# Portable Foreign Function Interface library
-brew "libffi"
-# HTTP/2 C Library
-brew "libnghttp2"
-# Multi-platform support library with a focus on asynchronous I/O
-brew "libuv"
-# Port of http_parser to llparse
-brew "llhttp"
-# C++ lexer for extracting named exports from CommonJS modules
-brew "merve"
-# Library of byte handling functions extracted from Node.js core
-brew "nbytes"
-# SIMD-accelerated C++ JSON parser
-brew "simdjson"
-# WASI syscall API built atop libuv
-brew "uvwasi"
-# Open-source, cross-platform JavaScript runtime environment
-brew "node"
-# CLI tool for Cloudflare Workers
-brew "cloudflare-wrangler"
 # AV1 decoder targeted to be small and fast
 brew "dav1d"
 # Select default apps for documents and URL schemes on macOS
@@ -99,8 +77,6 @@ brew "sdl2-compat"
 brew "ffmpeg"
 # GitHub command-line tool
 brew "gh"
-# C/C++ and Java libraries for Unicode and globalization
-brew "icu4c@78"
 # Double-Array Trie Library
 brew "libdatrie"
 # Distributed revision control system
@@ -119,10 +95,14 @@ brew "libassuan"
 brew "go"
 # CLI for Drive, Gmail, Calendar, Sheets, Docs, Chat, Admin, and more
 brew "googleworkspace-cli"
+# C port of the HdrHistogram
+brew "hdrhistogram_c"
 # Text-based UI library
 brew "ncurses"
 # Improved top (interactive process viewer)
 brew "htop"
+# C/C++ and Java libraries for Unicode and globalization
+brew "icu4c@78"
 # Tools and libraries to manipulate images in select formats
 brew "imagemagick"
 # Migrate or backup IMAP mail accounts
@@ -135,22 +115,40 @@ brew "qpdf"
 brew "oniguruma"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
+# Portable Foreign Function Interface library
+brew "libffi"
 # Library for large linear classification
 brew "liblinear"
+# HTTP/2 C Library
+brew "libnghttp2"
 # HTTP/3 library written in C
 brew "libnghttp3"
 # IETF QUIC protocol implementation
 brew "libngtcp2"
 # C library implementing the SSH2 protocol
 brew "libssh2"
+# Multi-platform support library with a focus on asynchronous I/O
+brew "libuv"
 # YAML Parser
 brew "libyaml"
+# Port of http_parser to llparse
+brew "llhttp"
 # Powerful, lightweight programming language
 brew "lua"
 # Mac App Store command-line interface
 brew "mas"
+# C++ lexer for extracting named exports from CommonJS modules
+brew "merve"
+# Library of byte handling functions extracted from Node.js core
+brew "nbytes"
 # Port scanning utility for large networks
 brew "nmap"
+# SIMD-accelerated C++ JSON parser
+brew "simdjson"
+# WASI syscall API built atop libuv
+brew "uvwasi"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
 # Adds an OCR text layer to scanned PDF files
 brew "ocrmypdf"
 # Cryptography and SSL/TLS Toolkit
@@ -199,6 +197,8 @@ brew "uv"
 brew "watch"
 # Internet file retriever
 brew "wget"
+# CLI tool for Cloudflare Workers
+brew "wrangler"
 # Fish-like fast/unobtrusive autosuggestions for zsh
 brew "zsh-autosuggestions"
 # Fish shell like syntax highlighting for zsh

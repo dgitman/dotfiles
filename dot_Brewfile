@@ -101,8 +101,6 @@ brew "hdrhistogram_c"
 brew "ncurses"
 # Improved top (interactive process viewer)
 brew "htop"
-# C/C++ and Java libraries for Unicode and globalization
-brew "icu4c@78"
 # Tools and libraries to manipulate images in select formats
 brew "imagemagick"
 # Migrate or backup IMAP mail accounts
@@ -190,7 +188,7 @@ brew "ruby@3.4"
 # Command-line tool for Stripe
 brew "stripe-cli"
 # Find and verify credentials
-brew "trufflehog", link: false
+brew "trufflehog"
 # Extremely fast Python package installer and resolver, written in Rust
 brew "uv"
 # Executes a program periodically, showing output fullscreen

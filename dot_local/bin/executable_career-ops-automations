@@ -97,7 +97,7 @@ fi
 echo "--- career mail flags (review these)"
 [ -s "$ROOT/data/automations/career-mail-flags.txt" ] && tail -20 "$ROOT/data/automations/career-mail-flags.txt" || echo "none"
 
-echo "--- first-pass triage of new pipeline items (writes no reports or tracker rows)"
+echo "--- first-pass triage of new pipeline items (moves FAIL/SKIP lines to Processed; writes no reports or tracker rows)"
 if [ $CLAUDE_OK -eq 0 ]; then
   TR=""; echo "held: Claude CLI is signed out"
 else
@@ -107,7 +107,7 @@ else
   elif [ $TR_RC -ne 0 ]; then fail "triage of new pipeline items (see output above)"; fi
 fi
 TR_PASS=$(echo "$TR" | grep -E '^PASS: ' | sed -E 's/^PASS: PASS \| //; s/ \| [^|]*$//' | head -3 | tr -d '"\\' | paste -sd';' - | sed 's/ | / - /g')
-[ -n "$TR_PASS" ] && osascript -e "display notification \"Passed first-pass triage: $TR_PASS. Run /career-ops pipeline\" with title \"career-ops New Role\"" 2>/dev/null
+[ -n "$TR_PASS" ] && osascript -e "display notification \"Passed first-pass triage: $TR_PASS. Full evaluation runs next in this hourly job\" with title \"career-ops New Role\"" 2>/dev/null
 
 echo "--- evaluation of triage-passed roles (report + tracker row only; no CV, PDF, cover letter or application)"
 if [ $CLAUDE_OK -eq 0 ]; then

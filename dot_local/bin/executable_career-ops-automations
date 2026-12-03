@@ -31,6 +31,12 @@ if [ "$(git branch --show-current)" = "main" ] && [ -z "$(git status --porcelain
   git pull --ff-only --quiet 2>&1 | tail -3
   AFTER=$(git rev-parse --short HEAD)
   [ "$BEFORE" = "$AFTER" ] && echo "already up to date ($AFTER)" || { echo "updated $BEFORE -> $AFTER"; git log --oneline "$BEFORE..$AFTER" | head -10; }
+  # The web agent runs npm ci and next build on start when the commit changed, so a restart is the rebuild.
+  # Restart only when the pull touched web/, so unrelated pulls do not take the app down for a build.
+  if [ "$BEFORE" != "$AFTER" ] && [ -n "$(git diff --name-only "$BEFORE" "$AFTER" -- web/)" ]; then
+    echo "web/ changed: restarting net.gitman.career-ops-web to rebuild"
+    launchctl kickstart -k "gui/$(id -u)/net.gitman.career-ops-web" || fail "restart of career-ops-web after pull"
+  fi
 else
   echo "skipped: not on main, or tracked files are modified"
 fi

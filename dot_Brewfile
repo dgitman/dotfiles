@@ -239,6 +239,7 @@ cask "codex"
 cask "discord"
 # Client for the Dropbox cloud storage service
 cask "dropbox"
+# Fira Code patched with Nerd Fonts developer icons
 cask "font-fira-code-nerd-font"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"

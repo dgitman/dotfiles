@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Hourly career-ops job: zero-token portal scan, full ATS sweep, mail checks, triage, follow-ups, backup.
+# Hourly career-ops job: zero-token portal scan, full ATS sweep, mail checks, triage, evaluation, backup.
 # Run by the net.gitman.career-ops-automations LaunchAgent (chezmoi-managed). Never submits or messages anyone.
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 ROOT="$HOME/Developer/public/career-ops"
@@ -124,31 +124,11 @@ else
   if [ $EV_RC -eq 3 ]; then claude_signed_out
   elif [ $EV_RC -ne 0 ]; then fail "evaluation of PASS/MARGINAL roles (see output above)"; fi
 fi
-EV_REVIEW=$(echo "$EV" | grep -E '^REVIEW: ' | sed 's/^REVIEW: //' | head -2 | tr -d '"\\' | paste -sd';' -)
-[ -n "$EV_REVIEW" ] && osascript -e "display notification \"Evaluated 4.0 or better: $EV_REVIEW\" with title \"career-ops Ready for Review\"" 2>/dev/null
 
 echo "--- auto-skip: any Evaluated row scoring under 3.8 (whole tracker, not only this run's evaluations)"
 SK=$(node data/automations/skip-low-scores.mjs 2>&1); SK_RC=$?
 echo "$SK"
 [ $SK_RC -eq 0 ] || fail "auto-skip of Evaluated rows under 3.8 (see output above)"
-
-echo "--- contact follow-ups"
-FU=$(node data/automations/contact-followups.mjs) || fail "contact follow-ups"
-echo "$FU"
-# Pop up once per change in who needs a nudge (not on every run); the age in days is left out of the comparison.
-NUDGES=$(echo "$FU" | grep -E '\(.*tracker #[0-9]+\): ' | sed -E 's/, [0-9]+d$//')
-NUDGE_HASH="$ROOT/data/automations/followup-popup.hash"
-if [ -n "$NUDGES" ]; then
-  NEW=$(echo "$NUDGES" | shasum | cut -d' ' -f1)
-  if [ "$NEW" != "$(cat "$NUDGE_HASH" 2>/dev/null)" ]; then
-    echo "$NEW" > "$NUDGE_HASH"
-    N=$(echo "$NUDGES" | wc -l | tr -d ' ')
-    WHO=$(echo "$NUDGES" | sed -E 's/ \(.*//' | head -3 | paste -sd, - | sed 's/,/, /g' | tr -d '"\\')
-    osascript -e "display notification \"$N to follow up: $WHO (details in data/automations/daily.log)\" with title \"career-ops LinkedIn Follow-ups\"" 2>/dev/null
-  fi
-else
-  rm -f "$NUDGE_HASH"
-fi
 
 echo "--- posting liveness sweep (once a day; fixes expired postings, never touches Applied or Interview rows)"
 # Checks pending pipeline items and Evaluated rows with check-liveness.mjs. Expired ones are moved to Processed or

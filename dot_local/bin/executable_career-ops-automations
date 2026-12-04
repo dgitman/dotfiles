@@ -119,7 +119,7 @@ echo "--- evaluation of PASS and MARGINAL roles from triage (report + tracker ro
 if [ $CLAUDE_OK -eq 0 ]; then
   EV=""; echo "held: Claude CLI is signed out"
 else
-  EV=$(node data/automations/evaluate-new.mjs --max 16 2>&1); EV_RC=$?
+  EV=$(node data/automations/evaluate-new.mjs --max Infinity 2>&1); EV_RC=$?
   echo "$EV"
   if [ $EV_RC -eq 3 ]; then claude_signed_out
   elif [ $EV_RC -ne 0 ]; then fail "evaluation of PASS/MARGINAL roles (see output above)"; fi

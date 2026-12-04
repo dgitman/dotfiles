@@ -1,0 +1,32 @@
+#!/bin/zsh
+# Daily career-ops posting liveness sweep, split out of the hourly career-ops-automations job. Run by the
+# net.gitman.career-ops-liveness LaunchAgent (chezmoi-managed). Shares the hourly job's lock and log: it waits up to
+# 90 minutes for a running hourly job to finish and never runs alongside it. Never submits or messages anyone.
+# Force a run now:  launchctl kickstart gui/$(id -u)/net.gitman.career-ops-liveness
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+ROOT="$HOME/Developer/public/career-ops"
+LOG="$ROOT/data/automations/daily.log"
+cd "$ROOT" || exit 1
+exec >> "$LOG" 2>&1
+source "$HOME/.local/bin/career-ops-lock.zsh"
+if ! career_ops_lock "daily liveness sweep" 90; then
+  osascript -e 'display notification "Daily liveness sweep skipped: the hourly job ran past 90 minutes. See data/automations/daily.log" with title "career-ops Automation Error"' 2>/dev/null
+  exit 1
+fi
+trap career_ops_unlock EXIT
+echo; echo "===== $(date '+%Y-%m-%d %H:%M:%S') daily liveness sweep ====="
+echo "--- posting liveness sweep (fixes expired postings; Applied 30+ days with a closed or 7-day-unreadable posting -> Rejected; never touches Interview rows)"
+# liveness-sweep.mjs checks pending pipeline items, Evaluated and Applied rows with check-liveness.mjs. Expired pending
+# items move to Processed and Evaluated rows to Discarded; an Applied row goes to Rejected when applied more than
+# APPLIED_REJECT_DAYS ago and its posting is closed or unreadable APPLIED_UNCERTAIN_DAYS runs in a row (settings at the
+# top of liveness-sweep.mjs). Anything unreadable for 3 days, or a suspicious batch of changes, is reported.
+LV=$(node data/automations/liveness-sweep.mjs 2>&1); LV_RC=$?
+echo "$LV"
+LV_MSG=$(echo "$LV" | grep -E '^NOTIFY: ' | sed 's/^NOTIFY: //' | head -2 | tr -d '"\\' | paste -sd';' -)
+[ -n "$LV_MSG" ] && osascript -e "display notification \"$LV_MSG\" with title \"career-ops Posting Check\"" 2>/dev/null
+echo "===== done $(date '+%H:%M:%S') ====="
+if [ $LV_RC -ne 0 ]; then
+  echo "ERROR: posting liveness sweep (see output above)"
+  osascript -e 'display notification "Failed: posting liveness sweep. See data/automations/daily.log" with title "career-ops Automation Error"' 2>/dev/null
+  exit 1
+fi

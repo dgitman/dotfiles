@@ -130,9 +130,11 @@ SK=$(node data/automations/skip-low-scores.mjs 2>&1); SK_RC=$?
 echo "$SK"
 [ $SK_RC -eq 0 ] || fail "auto-skip of Evaluated rows under 3.8 (see output above)"
 
-echo "--- posting liveness sweep (once a day; fixes expired postings, never touches Applied or Interview rows)"
-# Checks pending pipeline items and Evaluated rows with check-liveness.mjs. Expired ones are moved to Processed or
-# Discarded; anything unreadable for 3 days, or a suspicious batch of expiries, is reported here. The stamp is written first.
+echo "--- posting liveness sweep (once a day; fixes expired postings; Applied 30+ days with a closed or 7-day-unreadable posting -> Rejected; never touches Interview rows)"
+# Checks pending pipeline items, Evaluated and Applied rows with check-liveness.mjs. Expired pending items move to
+# Processed and Evaluated rows to Discarded; an Applied row goes to Rejected when applied more than APPLIED_REJECT_DAYS ago
+# and its posting is closed or unreadable APPLIED_UNCERTAIN_DAYS runs in a row (settings in liveness-sweep.mjs). Anything
+# unreadable for 3 days, or a suspicious batch of changes, is reported here. The stamp is written first.
 LV_STAMP="$ROOT/data/automations/liveness-last-run"
 if [ "$(cat "$LV_STAMP" 2>/dev/null)" = "$(date +%F)" ]; then
   LV="skipped: already ran today"; LV_RC=0

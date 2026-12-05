@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Hourly career-ops job: zero-token portal scan, full ATS sweep, mail checks, triage, evaluation, tailored CVs, backup.
+# Hourly career-ops job: zero-token portal scan, full ATS sweep, mail checks, triage, evaluation, tailored CVs and covers, backup.
 # The daily liveness sweep and weekly portal audit/list sort are separate agents: career-ops-liveness, career-ops-weekly.
 # Run by the net.gitman.career-ops-automations LaunchAgent (chezmoi-managed). Never submits or messages anyone.
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
@@ -121,17 +121,17 @@ SK=$(node data/automations/skip-low-scores.mjs 2>&1); SK_RC=$?
 echo "$SK"
 [ $SK_RC -eq 0 ] || fail "auto-skip of Evaluated rows under 3.8 (see output above)"
 
-echo "--- tailored CV for each Evaluated row at 3.8+ with no PDF (no cover letter: those need David's answers)"
+echo "--- tailored CV and cover letter for each Evaluated row at 3.8+ with no PDF"
 if [ $CLAUDE_OK -eq 0 ]; then
   CV=""; echo "held: Claude CLI is signed out"
 else
   CV=$(node data/automations/cv-new.mjs 2>&1); CV_RC=$?
   echo "$CV"
   if [ $CV_RC -eq 3 ]; then claude_signed_out
-  elif [ $CV_RC -ne 0 ]; then fail "tailored CV generation (see output above)"; fi
+  elif [ $CV_RC -ne 0 ]; then fail "tailored CV and cover generation (see output above)"; fi
 fi
 CV_N=$(echo "$CV" | grep -c '^CV: ')
-[ "$CV_N" -gt 0 ] && osascript -e "display notification \"$CV_N tailored CV(s) built in output/. Cover letters are pending your answers.\" with title \"career-ops CVs Ready\"" 2>/dev/null
+[ "$CV_N" -gt 0 ] && osascript -e "display notification \"$CV_N tailored CV and cover pair(s) built in output/.\" with title \"career-ops CVs Ready\"" 2>/dev/null
 
 # The daily liveness sweep and the weekly portal audit and list sort run as their own agents (career-ops-liveness,
 # career-ops-weekly) and share this job's lock.

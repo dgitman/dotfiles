@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Hourly career-ops job: zero-token portal scan, full ATS sweep, mail checks, triage, evaluation, tailored CVs and covers, backup.
+# Hourly career-ops job: zero-token portal scan, full ATS sweep, mail checks, auto-skip backstop, backup.
 # The daily liveness sweep and weekly portal audit/list sort are separate agents: career-ops-liveness, career-ops-weekly.
 # Run by the net.gitman.career-ops-automations LaunchAgent (chezmoi-managed). Never submits or messages anyone.
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
@@ -94,44 +94,12 @@ fi
 echo "--- career mail flags (review these)"
 [ -s "$ROOT/data/automations/career-mail-flags.txt" ] && tail -20 "$ROOT/data/automations/career-mail-flags.txt" || echo "none"
 
-echo "--- first-pass triage of new pipeline items (moves FAIL/SKIP lines to Processed; writes no reports or tracker rows)"
-if [ $CLAUDE_OK -eq 0 ]; then
-  TR=""; echo "held: Claude CLI is signed out"
-else
-  TR=$(node data/automations/triage-new.mjs --max Infinity 2>&1); TR_RC=$?
-  echo "$TR"
-  if [ $TR_RC -eq 3 ]; then claude_signed_out
-  elif [ $TR_RC -ne 0 ]; then fail "triage of new pipeline items (see output above)"; fi
-fi
-TR_PASS=$(echo "$TR" | grep -E '^PASS: ' | sed -E 's/^PASS: PASS \| //; s/ \| [^|]*$//' | head -3 | tr -d '"\\' | paste -sd';' - | sed 's/ | / - /g')
-[ -n "$TR_PASS" ] && osascript -e "display notification \"Passed first-pass triage: $TR_PASS. Full evaluation runs next in this hourly job\" with title \"career-ops New Role\"" 2>/dev/null
-
-echo "--- evaluation of PASS and MARGINAL roles from triage (report + tracker row only; no CV, PDF, cover letter or application)"
-if [ $CLAUDE_OK -eq 0 ]; then
-  EV=""; echo "held: Claude CLI is signed out"
-else
-  EV=$(node data/automations/evaluate-new.mjs --max Infinity 2>&1); EV_RC=$?
-  echo "$EV"
-  if [ $EV_RC -eq 3 ]; then claude_signed_out
-  elif [ $EV_RC -ne 0 ]; then fail "evaluation of PASS/MARGINAL roles (see output above)"; fi
-fi
-
+# Triage, evaluation, CVs and covers moved to the "career-ops pipeline" Claude desktop scheduled task (2026-12-05),
+# which runs /career-ops pipeline at :37 each hour and can ask David questions. This job keeps the auto-skip backstop.
 echo "--- auto-skip: any Evaluated row scoring under 3.8 (whole tracker, not only this run's evaluations)"
 SK=$(node data/automations/skip-low-scores.mjs 2>&1); SK_RC=$?
 echo "$SK"
 [ $SK_RC -eq 0 ] || fail "auto-skip of Evaluated rows under 3.8 (see output above)"
-
-echo "--- tailored CV and cover letter for each Evaluated row at 3.8+ with no PDF"
-if [ $CLAUDE_OK -eq 0 ]; then
-  CV=""; echo "held: Claude CLI is signed out"
-else
-  CV=$(node data/automations/cv-new.mjs 2>&1); CV_RC=$?
-  echo "$CV"
-  if [ $CV_RC -eq 3 ]; then claude_signed_out
-  elif [ $CV_RC -ne 0 ]; then fail "tailored CV and cover generation (see output above)"; fi
-fi
-CV_N=$(echo "$CV" | grep -c '^CV: ')
-[ "$CV_N" -gt 0 ] && osascript -e "display notification \"$CV_N tailored CV and cover pair(s) built in output/.\" with title \"career-ops CVs Ready\"" 2>/dev/null
 
 # The daily liveness sweep and the weekly portal audit and list sort run as their own agents (career-ops-liveness,
 # career-ops-weekly) and share this job's lock.

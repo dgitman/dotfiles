@@ -98,7 +98,7 @@ echo "--- first-pass triage of new pipeline items (moves FAIL/SKIP lines to Proc
 if [ $CLAUDE_OK -eq 0 ]; then
   TR=""; echo "held: Claude CLI is signed out"
 else
-  TR=$(node data/automations/triage-new.mjs 2>&1); TR_RC=$?
+  TR=$(node data/automations/triage-new.mjs --max Infinity 2>&1); TR_RC=$?
   echo "$TR"
   if [ $TR_RC -eq 3 ]; then claude_signed_out
   elif [ $TR_RC -ne 0 ]; then fail "triage of new pipeline items (see output above)"; fi

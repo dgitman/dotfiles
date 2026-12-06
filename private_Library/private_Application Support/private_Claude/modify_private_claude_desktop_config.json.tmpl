@@ -5,6 +5,10 @@
 # definitions are tracked; which sessions sit in which group, each section's
 # collapsed state, and the rest are left as the app wrote them, so new sessions
 # do not show up as chezmoi drift.
+#
+# Keys the app rewrites on its own (SEED_ONLY) are written only when missing,
+# so a new Mac gets them but the app's later changes are not reverted. Folder
+# lists (UNION_LISTS) keep folders the app added and add the tracked ones.
 import base64, json, sys
 
 managed = json.loads(base64.b64decode(
@@ -16,6 +20,25 @@ try:
     config = json.loads(raw) if raw.strip() else {}
 except json.JSONDecodeError:
     config = {}
+
+
+# Paths under the top level, dot separated.
+SEED_ONLY = {
+    "preferences.folderTccProbeResults",
+    "preferences.remoteSessionFolderGrants",
+    "preferences.remoteChatFolderGrants",
+    "preferences.launchPreviewPersistedWorkspaces",
+    "preferences.launchPreviewSessionScopedSessions",
+    "preferences.launchChromeImportPrompt",
+    "preferences.coworkOnboardingResumeStep",
+    "preferences.chicagoBackgroundIntroSeen",
+    "preferences.coworkLegacyRootGrantsPruned",
+}
+UNION_LISTS = {
+    "preferences.localAgentModeTrustedFolders",
+    "preferences.remoteControlPinnedFolders",
+    "preferences.remoteControlExcludedFolders",
+}
 
 
 def keep_collapsed(sections, current):
@@ -30,10 +53,15 @@ def keep_collapsed(sections, current):
     return sections
 
 
-def merge(target, source):
+def merge(target, source, path=""):
     for key, value in source.items():
-        if isinstance(value, dict) and isinstance(target.get(key), dict):
-            merge(target[key], value)
+        here = f"{path}.{key}" if path else key
+        if here in SEED_ONLY:
+            target.setdefault(key, value)
+        elif here in UNION_LISTS and isinstance(target.get(key), list):
+            target[key] += [v for v in value if v not in target[key]]
+        elif isinstance(value, dict) and isinstance(target.get(key), dict):
+            merge(target[key], value, here)
         elif key == "sections" and isinstance(value, list):
             target[key] = keep_collapsed(value, target.get(key))
         else:

@@ -32,7 +32,10 @@ Notable tracked files:
   `private_Library/.../modify_private_claude_desktop_config.json.tmpl` merges
   them into the live file and leaves the rest of the app's sidebar state alone
   (which sessions sit in which group, collapsed sections, the last open pane),
-  so new sessions do not show as drift. After adding, renaming, or reordering
+  so new sessions do not show as drift. Settings the app rewrites itself
+  (folder permission probes, per-session folder grants, onboarding flags) are
+  only written when missing, and folder lists are merged rather than replaced,
+  so `chezmoi diff` stays quiet when the app changes them. After adding, renaming, or reordering
   sections or groups, copy the new `dframe-code-sections` and the `groups` lists
   from the live file into the template; `chezmoi re-add` does not work for it
 - `run_onchange_before_install-packages-darwin.sh.tmpl` — runs

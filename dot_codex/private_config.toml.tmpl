@@ -29,8 +29,8 @@ trust_level = "trusted"
 [projects."{{ .chezmoi.homeDir }}/Library/CloudStorage/GoogleDrive-{{ onepasswordRead "op://ts4jmaranagdjfxrtkfukeglcm/nijakk5lonp577fq6ha5avc3v4/username" }}/My Drive/Personal/Memories"]
 trust_level = "trusted"
 
-[plugins."apify@apify-plugins"]
-enabled = true
+[projects."{{ .chezmoi.homeDir }}/Developer/public/career-ops"]
+trust_level = "trusted"
 
 [plugins."browser@openai-bundled"]
 enabled = true
@@ -63,9 +63,6 @@ enabled = true
 enabled = true
 
 [plugins."messages@openai-bundled"]
-enabled = true
-
-[plugins."n8n-skills@n8n-io"]
 enabled = true
 
 [plugins."openai-developers@openai-curated"]
@@ -107,10 +104,10 @@ enabled = true
 [plugins."zapier@zapier"]
 enabled = true
 
-[plugins."pagecrawl@pagecrawl"]
+[plugins."apify@apify"]
 enabled = true
 
-[plugins."career-ops@career-ops"]
+[plugins."pagecrawl@pagecrawl"]
 enabled = true
 
 [mcp_servers.1password]
@@ -138,7 +135,7 @@ TRAKT_CLIENT_SECRET = {{ onepasswordRead "op://ts4jmaranagdjfxrtkfukeglcm/t7aibo
 [mcp_servers.node_repl]
 args = []
 command = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node_repl"
-env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY"]
+env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY", "CODEX_APP_RUNTIME_CLI_PATH"]
 startup_timeout_sec = 120
 
 [mcp_servers.node_repl.env]
@@ -153,47 +150,18 @@ NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
 BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
-BROWSER_USE_CODEX_APP_VERSION = "26.1103.41825"
-NODE_REPL_TRUSTED_SERVICES = '{"browser":"{{ .chezmoi.homeDir }}/.codex/plugins/cache/openai-bundled/browser/26.1103.41825/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+BROWSER_USE_CODEX_APP_VERSION = "26.1201.41126"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"{{ .chezmoi.homeDir }}/.codex/plugins/cache/openai-bundled/browser/26.1201.41126/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
 SKY_CUA_SERVICE_PATH = "{{ .chezmoi.homeDir }}/.codex/computer-use/Codex Computer Use.app"
 CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
-
-[mcp_servers.n8n]
-url = "https://dgitman.app.n8n.cloud/mcp-server/http"
-
-[mcp_servers.amazon-orders]
-enabled = true
-command = "npx"
-args = ["--yes", "amz-order-history-csv-mcp"]
-
-[mcp_servers.amazon-orders.tools.check_amazon_auth_status]
-approval_mode = "approve"
-
-[mcp_servers.amazon-orders.tools.get_amazon_orders]
-approval_mode = "approve"
-
-[mcp_servers.amazon-orders.tools.export_amazon_orders_csv]
-approval_mode = "approve"
-
-[mcp_servers.amazon-orders.tools.export_amazon_items_csv]
-approval_mode = "approve"
-
-[mcp_servers.target]
-enabled = true
-command = "npx"
-args = ["@striderlabs/mcp-target"]
-
-[mcp_servers.amazon-orders-local]
-enabled = true
-command = "node"
-args = ["{{ .chezmoi.homeDir }}/Developer/dgitman/amazon-order-history-csv-download-mcp/dist/index.js"]
+NODE_REPL_LAZY_TRUSTED_WORKER = "0"
 
 # Desktop preferences
 [desktop]
 ambient-suggestions-enabled = true
 browser-annotation-screenshots-mode = "always"
 codeFontSize = 13
-conversationDetailMode = "STEPS_PROSE"
+conversationDetailMode = "STEPS_COMMANDS"
 dock-icon-preference = "app-default"
 enabled-reasoning-efforts = [
     "low",
@@ -226,21 +194,12 @@ global = "fileManager"
 chronicle = true
 memories = true
 
-# Custom plugin marketplace sources
-[marketplaces.apify-plugins]
-source = "https://github.com/apify/apify-codex-plugin.git"
-source_type = "git"
-
 [marketplaces.codex-warp]
 source = "https://github.com/warpdotdev/codex-warp.git"
 source_type = "git"
 
 [marketplaces.dvcrn-tripit]
 source = "https://github.com/dvcrn/tripit.git"
-source_type = "git"
-
-[marketplaces.n8n-io]
-source = "https://github.com/n8n-io/skills.git"
 source_type = "git"
 
 [marketplaces.openai-bundled]
@@ -259,9 +218,9 @@ source_type = "git"
 source_type = "git"
 source = "https://github.com/pagecrawl/skills.git"
 
-[marketplaces.career-ops]
+[marketplaces.apify]
 source_type = "git"
-source = "https://github.com/career-ops-hq/career-ops.git"
+source = "https://github.com/apify/apify-claude-code-plugin.git"
 
 # Terminal preferences
 [tui]
@@ -352,6 +311,9 @@ approval_mode = "approve"
 
 [apps.connector_openai_plugin_management.tools."plugin_management.uninstall_app"]
 approval_mode = "approve"
+
+[apps.asdk_app_6aebb6d299b0819197dafef71233e10a]
+enabled = true
 
 # Disabled skills
 [[skills.config]]
@@ -482,18 +444,23 @@ trusted_hash = "sha256:6c00f7897d6df00d8416cb2bba540f48a44dfa0d70bf03966acdbe3bc
 
 [hooks.state."orchestration@codex-warp:hooks/hooks.json:post_tool_use:0:0"]
 trusted_hash = "sha256:de7105f37811ed0fb4f018aa7d42c10932b6294971f90fd8b730c8f69db37d4f"
+trusted_content_hash = "sha256:f587d868c178b6c919508372b112f87c4135c9e3334d7514f4adf5618164d63c"
 
 [hooks.state."orchestration@codex-warp:hooks/hooks.json:session_end:0:0"]
 trusted_hash = "sha256:97b13bcfe6ee3a2cfa6ffb8b9bc0c2a9c4184e14312b22c0753e04c3d380c58a"
+trusted_content_hash = "sha256:f587d868c178b6c919508372b112f87c4135c9e3334d7514f4adf5618164d63c"
 
 [hooks.state."orchestration@codex-warp:hooks/hooks.json:session_start:0:0"]
 trusted_hash = "sha256:91587043033e7831d4d154fdef2e495f3113c3552a4529d8013f5546ffb2c140"
+trusted_content_hash = "sha256:f587d868c178b6c919508372b112f87c4135c9e3334d7514f4adf5618164d63c"
 
 [hooks.state."orchestration@codex-warp:hooks/hooks.json:stop:0:0"]
 trusted_hash = "sha256:6a3b3af655efa426e920425de93a830fe25b8b5a62ef7b9a699e7ff40d9ef351"
+trusted_content_hash = "sha256:f587d868c178b6c919508372b112f87c4135c9e3334d7514f4adf5618164d63c"
 
 [hooks.state."orchestration@codex-warp:hooks/hooks.json:user_prompt_submit:0:0"]
 trusted_hash = "sha256:915369a7b7fefa6e0ddfeb646b2434b77909b6458a72a49b8f0a004c61835314"
+trusted_content_hash = "sha256:f587d868c178b6c919508372b112f87c4135c9e3334d7514f4adf5618164d63c"
 
 [hooks.state."warp@codex-warp:hooks/hooks.json:permission_request:0:0"]
 trusted_hash = "sha256:a5f8b0ebc36bb459328ffeb5f62ff146dfb74e3d88d4c369cf0280f7b354e388"
@@ -518,4 +485,4 @@ trusted_hash = "sha256:c8407b61da60fa7940676c2d1e79a505f74166bf104a0d537cd2cf508
 
 [hooks.state."career-ops@career-ops:hooks/hooks.json:session_start:0:0"]
 trusted_hash = "sha256:bbc88cddd5c9b1a95caa45000d9cd71b0dfa9fd2948f654858ba253bd6d26a3f"
-trusted_content_hash = "sha256:7d8a97fa44b4283879d0f0cdbf5b94217f242253f73f96d09b26b55bddc65fa9"
+trusted_content_hash = "sha256:f8bd7d0f1d6ba5cb723d017de39c36f800288d776b76f323a4c268c8eacb2c5f"

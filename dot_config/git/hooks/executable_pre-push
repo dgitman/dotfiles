@@ -7,6 +7,16 @@
 # all hooks.
 set -euo pipefail
 
+# 1. OPT-OUT CHECK: Explicitly read repository-local config (falling back to true)
+if [[ "$(git config --local --bool hook.coderabbit-review.enabled 2>/dev/null || echo "true")" == "false" ]]; then
+  exit 0
+fi
+
+if ! command -v coderabbit >/dev/null 2>&1; then
+  echo "Global pre-push hook: coderabbit is not installed; review skipped." >&2
+  exit 0
+fi
+
 head=$(git rev-parse --verify --quiet HEAD || true)
 
 review() {
@@ -26,16 +36,17 @@ review() {
   esac
 }
 
-if ! command -v coderabbit >/dev/null 2>&1; then
-  echo "Global pre-push hook: coderabbit is not installed; review skipped." >&2
-  exit 0
-fi
-
 # CodeRabbit reviews the checkout, so only a push of the current commit counts.
 # Git sends the refs on stdin.
 while read -r _ local_sha remote_ref remote_sha; do
+  # Skip remote branch deletion workflows
+  if [[ "$local_sha" =~ ^0+$ ]]; then
+    continue
+  fi
+
   if [[ "$remote_ref" == refs/heads/* && "$local_sha" == "$head" ]]; then
     review "$remote_sha"
     break
   fi
 done
+

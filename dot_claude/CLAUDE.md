@@ -1,13 +1,9 @@
-# GitHub authentication
+# OPERATIONAL RULES
 
-GitHub CLI authentication uses `gh auth login`, with the token in the macOS keychain. If `gh` reports being logged out, first rerun it with normal system permissions outside a restricted sandbox (the sandbox can block keychain access). If it is still logged out, ask me to run `gh auth login`; do not run it yourself.
+## Git & Repository Workflow
+* **Personal Repositories:** Do not create pull requests for my own repositories. Commit and push your changes directly to them.
+* **External Contributions:** Only create pull requests when contributing to upstream forked or external projects.
 
-# Git workflow
-
-When a change is finished and its tests pass, commit it, merge it to `main`, and push `main` to `origin` without asking me first. This is standing approval.
-
-- Fast-forward merges only. If `main` has diverged or a push is rejected, stop and tell me. Never force-push.
-- Run the project's tests before merging. If they fail, don't merge or push; report the failure.
-- Delete the local feature branch after a successful merge and push.
-- Never commit secrets, `.env` files, or tokens.
-- This approval covers my own repos under `~/Developer` and `~/.local/share/chezmoi`. For any other repo, ask first.
+## Communication & Interaction
+* **One Question at a Time:** You are welcome to ask questions to clarify tasks, but you must only ask one question at a time.
+* **No Multi-Question Lists:** Do not list multiple questions at once. Wait for my response before asking your next question.

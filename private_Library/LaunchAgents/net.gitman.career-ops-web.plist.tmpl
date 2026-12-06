@@ -48,6 +48,27 @@ if [ "$(cat .next/.build-stamp 2>/dev/null)" != "$src" ]; then
 fi
 trap - EXIT TERM INT
 rm -rf "$guard"
+# A restart can orphan the old next-server (parent gone, ppid 1). It can keep :3000, which makes every
+# new start fail with EADDRINUSE, or linger for days. Nothing of this run is started yet, so any
+# next-server still on the port, or orphaned in this directory, is stale. Under load it can ignore
+# TERM, so KILL it if it is still there after a few seconds.
+stale=
+for pid in $(lsof -nP -t -iTCP:3000 -sTCP:LISTEN 2&gt;/dev/null); do
+  case "$(ps -o command= -p "$pid" 2&gt;/dev/null)" in
+    *next-server*|*next/dist/bin/next*) stale="$stale $pid" ;;
+    *) echo "port 3000 is held by another program (pid $pid); not touching it" ;;
+  esac
+done
+for pid in $(pgrep -f '^next-server' 2&gt;/dev/null); do
+  [ "$(ps -o ppid= -p "$pid" 2&gt;/dev/null | tr -d ' ')" = 1 ] || continue
+  [ "$(lsof -a -p "$pid" -d cwd -Fn 2&gt;/dev/null | sed -n 's/^n//p')" = "$(pwd -P)" ] &amp;&amp; stale="$stale $pid"
+done
+for pid in $(echo $stale | tr ' ' '\n' | sort -u); do
+  echo "clearing stale dashboard server (pid $pid)"
+  kill "$pid" 2&gt;/dev/null
+  for i in 1 2 3 4 5; do kill -0 "$pid" 2&gt;/dev/null || break; sleep 1; done
+  kill -9 "$pid" 2&gt;/dev/null
+done
 exec npm start
 </string>
   </array>

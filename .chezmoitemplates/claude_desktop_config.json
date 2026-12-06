@@ -351,12 +351,11 @@
               "v": 2,
               "name": "",
               "order": 11,
-              "groupBy": "status",
-              "sortBy": "alpha",
+              "sortBy": "recency",
               "ascending": false,
               "show": {
                 "metadata": true,
-                "emptyGroups": true,
+                "emptyGroups": false,
                 "sideChats": false,
                 "slack": true
               },

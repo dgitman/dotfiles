@@ -1,7 +1,9 @@
 #!/bin/zsh
-# Daily career-ops posting liveness sweep, split out of the hourly career-ops-automations job. Run by the
-# net.gitman.career-ops-liveness LaunchAgent (chezmoi-managed). Shares the hourly job's lock and log: it waits up to
-# 90 minutes for a running hourly job to finish and never runs alongside it. Never submits or messages anyone.
+# Daily career-ops job: posting liveness sweep, then zero-token company discovery (full ATS directory sweep with the
+# YC and a16z portfolios, BuildList harvest, recently funded companies, scanner-found companies resolved to ATS boards).
+# Run by the net.gitman.career-ops-liveness LaunchAgent (chezmoi-managed). Shares the hourly job's lock and log: it waits
+# up to 90 minutes for a running hourly job to finish and never runs alongside it; hourly runs skip while it holds the
+# lock. Never submits or messages anyone, and never writes portals.yml: discovery output goes to data/discovery/ for review.
 # Force a run now:  launchctl kickstart gui/$(id -u)/net.gitman.career-ops-liveness
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 ROOT="$HOME/Developer/public/career-ops"
@@ -24,9 +26,75 @@ LV=$(node data/automations/liveness-sweep.mjs 2>&1); LV_RC=$?
 echo "$LV"
 LV_MSG=$(echo "$LV" | grep -E '^NOTIFY: ' | sed 's/^NOTIFY: //' | head -2 | tr -d '"\\' | paste -sd';' -)
 [ -n "$LV_MSG" ] && osascript -e "display notification \"$LV_MSG\" with title \"career-ops Posting Check\"" 2>/dev/null
+ERRS=()
+[ $LV_RC -eq 0 ] || { echo "ERROR: posting liveness sweep (see output above)"; ERRS+=("posting liveness sweep"); }
+
+# ---- company discovery (zero LLM tokens; previews only, portals.yml is never written)
+DISC="$ROOT/data/discovery"
+mkdir -p "$DISC"
+STAMP=$(date '+%Y-%m-%d')
+CHECKPOINT="$ROOT/data/cache/ats-full-checkpoint.json"
+# NordVPN breaks DNS for these sweeps (google.com resolves to 192.0.0.88), so the network steps are skipped while it is on.
+if dig +short +time=3 +tries=1 google.com 2>/dev/null | grep -q '^192\.0\.0\.88$'; then
+  echo "--- discovery skipped: NordVPN looks connected (google.com resolves to 192.0.0.88). Turn it off before 12:10 AM."
+  ERRS+=("discovery skipped (NordVPN on)")
+else
+  echo "--- full ATS directory sweep + YC/a16z portfolios (all sources, last 2 days, undated postings included)"
+  # The sweep can stop early (a source throttling, DNS failures) and leaves a checkpoint; the run is finished only
+  # when the checkpoint is gone. Resume it until then, up to FULL_MAX_TRIES attempts or FULL_MAX_MIN minutes.
+  # --resume-if-compatible starts fresh when the checkpoint was written with other flags (for example by the hourly sweep).
+  # Full output: data/discovery/full-sweep.log (overwritten daily).
+  FULL_MAX_TRIES=30; FULL_MAX_MIN=360
+  FULL_LOG="$DISC/full-sweep.log"; : > "$FULL_LOG"
+  FULL_START=$SECONDS; TRY=0; FULL_RC=0
+  while :; do
+    TRY=$((TRY + 1))
+    echo "attempt $TRY ($(date '+%H:%M:%S'))" | tee -a "$FULL_LOG"
+    node scan-ats-full.mjs --since 2 --include-undated --seeds yc,a16z --resume-if-compatible --md-out "$DISC" >> "$FULL_LOG" 2>&1
+    FULL_RC=$?
+    [ -f "$CHECKPOINT" ] || break
+    if [ $TRY -ge $FULL_MAX_TRIES ] || [ $(( (SECONDS - FULL_START) / 60 )) -ge $FULL_MAX_MIN ]; then
+      echo "stopped after $TRY attempts / $(( (SECONDS - FULL_START) / 60 )) min with the sweep unfinished (exit $FULL_RC); the next hourly sweep overwrites its checkpoint"
+      FULL_RC=1; break
+    fi
+    echo "  stopped early (exit $FULL_RC), checkpoint kept; resuming in 60s"
+    sleep 60
+  done
+  grep -vE '^(⚠️|\s*$)' "$FULL_LOG" | tail -15
+  echo "sweep took $(( (SECONDS - FULL_START) / 60 )) min over $TRY attempt(s)"
+  [ $FULL_RC -eq 0 ] || ERRS+=("full ATS sweep")
+
+  echo "--- BuildList harvest (one request a second, robots.txt checked; companies already tracked are skipped)"
+  # Fresh list each day: drop yesterday's output and progress so --resume only continues an interrupted run of today's.
+  BL_OUT="$DISC/buildlist-portals.yml"
+  if [ "$(cat "$DISC/buildlist-date" 2>/dev/null)" != "$STAMP" ]; then rm -f "$BL_OUT" "$BL_OUT.progress.json"; echo "$STAMP" > "$DISC/buildlist-date"; fi
+  node harvest-buildlist.mjs --out "$BL_OUT" --resume 2>&1 | grep -vE '^\s*$' | tail -6
+  [ "${pipestatus[1]}" -eq 0 ] || ERRS+=("BuildList harvest")
+  echo "review: $BL_OUT ($(grep -c '^ *- name:' "$BL_OUT" 2>/dev/null || echo 0) boards not yet in portals.yml)"
+
+  echo "--- recently funded companies (report in reports/funded-companies-*.md)"
+  node company-funded.mjs --limit 25 --months 3 2>&1 | grep -vE '^\s*$' | tail -6
+  [ "${pipestatus[1]}" -eq 0 ] || ERRS+=("funded companies")
+
+  echo "--- scanner-found companies -> ATS boards (preview; add with discover-ats.mjs --in <file> --write after review)"
+  NEW_YML="$DISC/new-companies.yml"
+  if node discover-new-companies.mjs --since 30 --out "$NEW_YML" 2>&1 | tail -3; then
+    if grep -qE '^\s*-\s' "$NEW_YML" 2>/dev/null; then
+      node discover-ats.mjs --in "$NEW_YML" --summary > "$DISC/discover-ats-preview.txt" 2>&1
+      [ $? -eq 0 ] || ERRS+=("discover-ats preview")
+      tail -12 "$DISC/discover-ats-preview.txt"
+      echo "review: $DISC/discover-ats-preview.txt"
+    else
+      echo "no new companies in scan history"
+    fi
+  else
+    ERRS+=("discover-new-companies")
+  fi
+fi
+
 echo "===== done $(date '+%H:%M:%S') ====="
-if [ $LV_RC -ne 0 ]; then
-  echo "ERROR: posting liveness sweep (see output above)"
-  osascript -e 'display notification "Failed: posting liveness sweep. See data/automations/daily.log" with title "career-ops Automation Error"' 2>/dev/null
+if [ ${#ERRS[@]} -gt 0 ]; then
+  MSG="Failed: ${(j:, :)ERRS}. See data/automations/daily.log"
+  osascript -e "display notification \"$MSG\" with title \"career-ops Automation Error\"" 2>/dev/null
   exit 1
 fi

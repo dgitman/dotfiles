@@ -1,5 +1,4 @@
 tap "composiohq/tap", "https://github.com/composio-temp/homebrew-tap.git", trusted: true
-tap "daptify14/tap"
 tap "integromat/tap"
 tap "kylenesium/tap", "https://github.com/KyleNesium/homebrew-tap"
 tap "openai/tools"
@@ -215,8 +214,6 @@ cask "bartender"
 cask "caskhub"
 # OpenAI's official ChatGPT desktop app
 cask "chatgpt"
-# Terminal UI for chezmoi dotfile management
-cask "daptify14/tap/chezit", trusted: true
 # Anthropic's official Claude AI desktop app
 cask "claude"
 # Terminal-based AI coding assistant
@@ -295,6 +292,10 @@ vscode "1password.op-vscode"
 vscode "anthropic.claude-code"
 vscode "fabriqaai.specsmd"
 vscode "github.vscode-github-actions"
+vscode "ms-python.debugpy"
+vscode "ms-python.python"
+vscode "ms-python.vscode-pylance"
+vscode "ms-python.vscode-python-envs"
 vscode "openai.chatgpt"
 vscode "openai.codex-audio"
 npm "@brightdata/cli"

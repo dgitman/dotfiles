@@ -2,7 +2,7 @@
 # Hourly career-ops job: zero-token portal scan, full ATS sweep, mail checks, auto-skip backstop, backup.
 # The daily liveness sweep and weekly portal audit/list sort are separate agents: career-ops-liveness, career-ops-weekly.
 # Run by the net.gitman.career-ops-automations LaunchAgent (chezmoi-managed). Never submits or messages anyone.
-export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 ROOT="$HOME/Developer/public/career-ops"
 LOG="$ROOT/data/automations/daily.log"
 cd "$ROOT" || exit 1
@@ -61,13 +61,13 @@ node scan-ats-full.mjs --since 1 --ats greenhouse,lever,ashby,workday --limit 50
 [ "${pipestatus[1]}" -eq 0 ] || fail "full ATS sweep"
 
 echo "--- career mail (read-only)"
-# Zero-token pre-check through gws: only start the headless Claude run when the Career label has unseen threads.
+# Zero-token pre-check through gwscli: only start the headless Claude run when the Career label has unseen threads.
 UNSEEN=$(node data/automations/career-mail-unseen.mjs 2>&1); UNSEEN_RC=$?
 if [ $UNSEEN_RC -ne 0 ]; then
   echo "$UNSEEN"
-  echo "--- GWS authentication diagnostics"
-  gws auth status 2>&1
-  fail "career mail pre-check (see GWS error and gws auth status above)"
+  echo "--- gwscli authentication diagnostics"
+  gwscli auth status 2>&1
+  fail "career mail pre-check (see gwscli error above; sign in again with: gwscli auth login)"
 elif [ -z "$UNSEEN" ]; then
   echo "no new Career mail"
 elif [ $CLAUDE_OK -eq 0 ]; then

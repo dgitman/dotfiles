@@ -1,0 +1,21 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+set -euo pipefail
+# Reloads the rolling career-ops-ats-sweep agent when its script or plist changes. A reload stops the running sweep
+# with SIGTERM; scan-ats-full.mjs writes its checkpoint on SIGTERM, and the restarted loop resumes from it.
+# Script: {{ include "dot_local/bin/executable_career-ops-ats-sweep" | sha256sum }}
+# Agent: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-ats-sweep.plist.tmpl" | sha256sum }}
+mkdir -p "$HOME/Library/Logs"
+agent="$HOME/Library/LaunchAgents/net.gitman.career-ops-ats-sweep.plist"
+service="gui/$(id -u)/net.gitman.career-ops-ats-sweep"
+plutil -lint "$agent"
+if launchctl print "$service" >/dev/null 2>&1; then
+    launchctl bootout "$service"
+    for ((attempt=0; attempt<120; attempt++)); do
+        launchctl print "$service" >/dev/null 2>&1 || break
+        sleep 0.25
+    done
+fi
+launchctl enable "$service"
+launchctl bootstrap "gui/$(id -u)" "$agent"
+{{ end -}}

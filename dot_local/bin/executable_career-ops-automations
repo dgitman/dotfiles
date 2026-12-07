@@ -1,6 +1,7 @@
 #!/bin/zsh
-# Hourly career-ops job: zero-token portal scan, full ATS sweep, mail checks, auto-skip backstop, backup.
-# The daily liveness sweep and weekly portal audit/list sort are separate agents: career-ops-liveness, career-ops-weekly.
+# Hourly career-ops job: zero-token portal scan, mail checks, auto-skip backstop, backup.
+# The daily liveness sweep, the weekly portal audit/list sort and the rolling full ATS sweep are separate agents:
+# career-ops-liveness, career-ops-weekly, career-ops-ats-sweep.
 # Run by the net.gitman.career-ops-automations LaunchAgent (chezmoi-managed). Never submits or messages anyone.
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 ROOT="$HOME/Developer/public/career-ops"
@@ -56,9 +57,7 @@ echo "--- scan"
 node scan.mjs --since 2 --quiet | sed -n '/scan-summary/,/→ Run/p' | grep -E "Total jobs|New offers|Duplicates|Filtered"
 [ "${pipestatus[1]}" -eq 0 ] || fail "portal scan"
 
-echo "--- full ATS sweep"
-node scan-ats-full.mjs --since 1 --ats greenhouse,lever,ashby,workday --limit 500 2>&1 | tail -12
-[ "${pipestatus[1]}" -eq 0 ] || fail "full ATS sweep"
+# The full ATS directory sweep runs continuously in its own agent (career-ops-ats-sweep), not here.
 
 echo "--- career mail (read-only)"
 # Zero-token pre-check through gwscli: only start the headless Claude run when the Career label has unseen threads.

@@ -1,0 +1,95 @@
+#!/bin/zsh
+# Rolling career-ops ATS sweep: runs scan-ats-full.mjs over every ATS directory (plus the YC and a16z portfolios) back
+# to back, so each board is rechecked every few hours instead of once a day and new postings reach the pipeline early.
+# Run by the net.gitman.career-ops-ats-sweep LaunchAgent (chezmoi-managed, KeepAlive): launchd restarts it if it exits.
+#
+# Every run uses the same flags, so the checkpoint always belongs to this loop. A source that throttles (Greenhouse
+# answers HTTP 429 roughly every 1,200 boards) or a DNS outage stops the run with a checkpoint; the loop waits
+# STOP_WAIT_MIN and resumes it. A finished sweep starts the next one after CYCLE_GAP_MIN.
+#
+# It deliberately does NOT take the shared career-ops-lock: it runs for hours at a time, and holding that lock would
+# make every hourly run skip itself. Pipeline writes are safe alongside the hourly scan.mjs (appendToPipeline holds
+# pipeline-lock.mjs). It waits while any other scan-ats-full.mjs is running (a manual run) so two sweeps never share
+# the checkpoint. Never submits or messages anyone, and never writes portals.yml.
+#
+# Log: data/automations/ats-sweep.log (one block per run). Last run's full output: data/discovery/full-sweep.log.
+# Restart now:  launchctl kickstart -k gui/$(id -u)/net.gitman.career-ops-ats-sweep
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+ROOT="$HOME/Developer/public/career-ops"
+LOG="$ROOT/data/automations/ats-sweep.log"
+DISC="$ROOT/data/discovery"
+FULL_LOG="$DISC/full-sweep.log"
+CHECKPOINT="$ROOT/data/cache/ats-full-checkpoint.json"
+STOP_WAIT_MIN=10   # after a throttle or DNS stop, before --resume
+CYCLE_GAP_MIN=5    # after a finished sweep, before the next one
+FAIL_WAIT_MIN=15   # after a run that failed without a checkpoint (crash, bad config)
+cd "$ROOT" || exit 1
+# --seeds on its own turns the directory sources off (scan-ats-full.mjs defaults --ats to none when only --seeds is
+# given), so name every directory source explicitly. Read from the scanner each run so a new source is picked up.
+all_sources() { node --input-type=module -e "const m = await import('./scan-ats-full.mjs'); console.log(Object.keys(m.SOURCES).join(','))" 2>/dev/null; }
+mkdir -p "$DISC" "$(dirname "$LOG")"
+exec >> "$LOG" 2>&1
+
+# One loop at a time, even if launchd and a manual start overlap.
+LOCK="${TMPDIR:-/tmp}/career-ops-ats-sweep.lock"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  owner=$(cat "$LOCK/pid" 2>/dev/null)
+  if [ -n "$owner" ] && ps -p "$owner" -o command= 2>/dev/null | grep -q 'career-ops-ats-sweep'; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') another rolling sweep is running (pid $owner); exiting"
+    sleep 300; exit 0   # launchd KeepAlive restarts us; the sleep keeps that from spinning
+  fi
+  rm -rf "$LOCK"; mkdir "$LOCK" || exit 1
+fi
+echo $$ > "$LOCK/pid"
+CHILD=""
+cleanup() { [ -n "$CHILD" ] && kill -TERM "$CHILD" 2>/dev/null && wait "$CHILD" 2>/dev/null; rm -rf "$LOCK"; }
+trap cleanup EXIT
+trap 'exit 143' TERM INT
+
+stamp() { date '+%Y-%m-%d %H:%M:%S'; }
+# sleep in the background so a SIGTERM from launchd is handled at once
+nap() { sleep $(( $1 * 60 )) & CHILD=$!; wait $CHILD; CHILD=""; }
+
+echo; echo "===== $(stamp) rolling ATS sweep started (pid $$) ====="
+RUN=0
+while true; do
+  # NordVPN breaks DNS for these sweeps (google.com resolves to 192.0.0.88).
+  if dig +short +time=3 +tries=1 google.com 2>/dev/null | grep -q '^192\.0\.0\.88$'; then
+    echo "$(stamp) NordVPN looks connected; waiting ${STOP_WAIT_MIN} min"
+    nap $STOP_WAIT_MIN; continue
+  fi
+  if pgrep -f 'node scan-ats-full\.mjs' >/dev/null; then
+    echo "$(stamp) another scan-ats-full.mjs is running; waiting ${STOP_WAIT_MIN} min"
+    nap $STOP_WAIT_MIN; continue
+  fi
+
+  ATS=$(all_sources)
+  if [ -z "$ATS" ]; then
+    echo "$(stamp) could not read the source list from scan-ats-full.mjs; retrying in ${FAIL_WAIT_MIN} min"
+    nap $FAIL_WAIT_MIN; continue
+  fi
+  SWEEP_FLAGS=(--ats "$ATS" --since 2 --include-undated --seeds yc,a16z --resume-if-compatible --md-out "$DISC")
+
+  RUN=$((RUN + 1))
+  RESUMING=""; [ -f "$CHECKPOINT" ] && RESUMING=" (checkpoint present: resumes if compatible)"
+  echo "--- $(stamp) run $RUN$RESUMING: $ATS + yc,a16z"
+  START=$SECONDS
+  node scan-ats-full.mjs "${SWEEP_FLAGS[@]}" > "$FULL_LOG" 2>&1 &
+  CHILD=$!; wait $CHILD; RC=$?; CHILD=""
+  MIN=$(( (SECONDS - START) / 60 ))
+  # Summary lines only: per-board warnings stay in full-sweep.log.
+  tr '\r' '\n' < "$FULL_LOG" | grep -E '⛔|⏸|stopped|parked|Rerun with|Companies scanned|Unreachable boards|New matches|^\s+\+ ' | tail -40
+  echo "    exit $RC after ${MIN} min"
+
+  if [ -f "$CHECKPOINT" ]; then
+    echo "    stopped early, checkpoint kept; resuming in ${STOP_WAIT_MIN} min"
+    nap $STOP_WAIT_MIN
+  elif [ $RC -ne 0 ]; then
+    echo "    failed with no checkpoint; retrying in ${FAIL_WAIT_MIN} min"
+    osascript -e "display notification \"Rolling ATS sweep failed (exit $RC). See data/discovery/full-sweep.log\" with title \"career-ops Automation Error\"" 2>/dev/null
+    nap $FAIL_WAIT_MIN
+  else
+    echo "===== $(stamp) sweep complete; next in ${CYCLE_GAP_MIN} min ====="
+    nap $CYCLE_GAP_MIN
+  fi
+done

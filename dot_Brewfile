@@ -1,7 +1,6 @@
 tap "composiohq/tap", "https://github.com/composio-temp/homebrew-tap.git", trusted: true
 tap "integromat/tap"
 tap "kylenesium/tap", "https://github.com/KyleNesium/homebrew-tap"
-tap "openai/tools"
 # Open-source formatting library for C++
 brew "fmt"
 # Unicode conversion routines, fast
@@ -228,8 +227,6 @@ cask "codex"
 cask "discord"
 # Client for the Dropbox cloud storage service
 cask "dropbox"
-# Fira Code patched with Nerd Fonts developer icons
-cask "font-fira-code-nerd-font"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
 # Desktop client for GitHub repositories
@@ -260,8 +257,6 @@ cask "monitorcontrol"
 cask "nordvpn"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# The official CLI for the OpenAI API.
-cask "openai/tools/openai", trusted: true
 # ScanSnap Scanner software
 cask "scansnap-home"
 # Client for the Progress ShareFile storage service

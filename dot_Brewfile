@@ -239,6 +239,8 @@ cask "google-drive"
 cask "google-gemini"
 # Grammarly for desktop
 cask "grammarly-desktop"
+# AI-powered notepad for meetings
+cask "granola"
 # iPhone management application
 cask "imazing"
 # Spot and merge differences in text and image files or folders

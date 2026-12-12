@@ -215,6 +215,8 @@ cask "chatgpt"
 cask "claude"
 # Terminal-based AI coding assistant
 cask "claude-code"
+# Anthropic's AI agent desktop app
+cask "claude-duet"
 # Tool to remove unnecessary files and folders from disk
 cask "cleanmymac"
 # Command-line interface for CleanMyMac
@@ -245,8 +247,6 @@ cask "granola"
 cask "imazing"
 # Spot and merge differences in text and image files or folders
 cask "kaleidoscope"
-# AI assistant that captures meetings and work context
-cask "littlebird"
 # Provides updates to various Microsoft products
 cask "microsoft-auto-update"
 # Office suite

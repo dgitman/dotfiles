@@ -54,8 +54,14 @@ else
 fi
 
 echo "--- scan"
-node scan.mjs --since 2 --quiet | sed -n '/scan-summary/,/→ Run/p' | grep -E "Total jobs|New offers|Duplicates|Filtered"
-[ "${pipestatus[1]}" -eq 0 ] || fail "portal scan"
+# A hung scan holds the shared lock for hours, so cap it. TERM at the limit, KILL 30s later if it is ignored.
+SCAN_LIMIT=75m
+timeout -k 30 "$SCAN_LIMIT" node scan.mjs --since 2 --quiet | sed -n '/scan-summary/,/→ Run/p' | grep -E "Total jobs|New offers|Duplicates|Filtered"
+case ${pipestatus[1]} in
+  0) ;;
+  124|137) fail "portal scan stopped after $SCAN_LIMIT" ;;
+  *) fail "portal scan" ;;
+esac
 
 # The full ATS directory sweep runs continuously in its own agent (career-ops-ats-sweep), not here.
 

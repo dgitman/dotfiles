@@ -73,8 +73,14 @@ echo "--- LinkedIn public search via Apify (direct links only; one-week trial fr
 # Public actor curious_coder/linkedin-jobs-scraper, no LinkedIn account. Roles posted since the last run are
 # looked up on the employer's own board; only that direct link is queued. About $0.001 per job, capped per run.
 # Skips itself when ~/.config/career-ops/apify-token is missing.
-timeout -k 30 10m node data/automations/linkedin-apify-direct.mjs 2>&1 | tail -3
-[ ${pipestatus[1]} -eq 0 ] || fail "LinkedIn (Apify) direct-link scan"
+# Runs only in the hourly runs at 8, 11, 14, 17 and 20 (cron 0 8-20/3 * * *); the lookback covers the gap since the last run.
+case $(date +%H) in
+  08|11|14|17|20)
+    timeout -k 30 10m node data/automations/linkedin-apify-direct.mjs 2>&1 | tail -3
+    [ ${pipestatus[1]} -eq 0 ] || fail "LinkedIn (Apify) direct-link scan"
+    ;;
+  *) echo "LinkedIn (Apify): not scheduled this hour (runs at 8, 11, 14, 17 and 20)" ;;
+esac
 
 # The full ATS directory sweep runs continuously in its own agent (career-ops-ats-sweep), not here.
 

@@ -89,6 +89,12 @@ echo "--- Fantastic.jobs career-site postings via Apify (direct links, once a da
 timeout -k 30 10m node data/automations/fantastic-jobs-daily.mjs --daily 2>&1 | tail -3
 [ ${pipestatus[1]} -eq 0 ] || fail "Fantastic.jobs career-site scan"
 
+echo "--- Indeed via Apify (employer links only, once a day)"
+# borderline/indeed-scraper: 4 phrases x (remote 12, Raleigh 4, NYC 4), last 3 days, relevance sort. Indeed Easy Apply
+# rows (no employer link) are skipped. About $0.005 a job, 80 jobs a day (~$12 a month). Runs once a day from 8 AM.
+timeout -k 30 15m node data/automations/indeed-daily.mjs --daily 2>&1 | tail -3
+[ ${pipestatus[1]} -eq 0 ] || fail "Indeed (Apify) scan"
+
 # The full ATS directory sweep runs continuously in its own agent (career-ops-ats-sweep), not here.
 
 echo "--- career mail (read-only)"

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Hourly career-ops job: zero-token portal scan (incl. Built In and Hacker News), Welcome to the Jungle (direct links), mail checks, auto-skip backstop, backup.
+# Hourly career-ops job: zero-token portal scan (incl. Built In and Hacker News), Welcome to the Jungle and Startup Jobs (direct links), mail checks, auto-skip backstop, backup.
 # The daily liveness sweep, the weekly portal audit/list sort and the rolling full ATS sweep are separate agents:
 # career-ops-liveness, career-ops-weekly, career-ops-ats-sweep.
 # Run by the net.gitman.career-ops-automations LaunchAgent (chezmoi-managed). Never submits or messages anyone.
@@ -63,11 +63,11 @@ case ${pipestatus[1]} in
   *) fail "portal scan" ;;
 esac
 
-echo "--- Welcome to the Jungle (direct links only)"
-# WTTJ is used only to discover roles: each one is looked up on the employer's own board and only that direct link is
+echo "--- Welcome to the Jungle and Startup Jobs (direct links only)"
+# WTTJ and Startup Jobs are used only to discover roles: each one is looked up on the employer's own board and only that direct link is
 # queued; a role with no direct posting is skipped. Zero tokens.
 timeout -k 30 10m node data/automations/wttj-direct.mjs 2>&1 | tail -3
-[ ${pipestatus[1]} -eq 0 ] || fail "Welcome to the Jungle direct-link scan"
+[ ${pipestatus[1]} -eq 0 ] || fail "WTTJ / Startup Jobs direct-link scan"
 
 # The full ATS directory sweep runs continuously in its own agent (career-ops-ats-sweep), not here.
 

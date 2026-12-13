@@ -7,30 +7,52 @@ brew "fmt"
 brew "simdutf"
 # WHATWG-compliant and fast URL parser written in modern C++
 brew "ada-url"
-# Macro processing language
-brew "m4"
-# Automatic configure script builder
-brew "autoconf"
+# Generic-purpose lossless compression algorithm by Google
+brew "brotli"
+# Asynchronous DNS library
+brew "c-ares"
 # Mozilla CA certificate store
 brew "ca-certificates"
+# C port of the HdrHistogram
+brew "hdrhistogram_c"
+# Portable Foreign Function Interface library
+brew "libffi"
+# HTTP/2 C Library
+brew "libnghttp2"
+# Multi-platform support library with a focus on asynchronous I/O
+brew "libuv"
+# Port of http_parser to llparse
+brew "llhttp"
 # Extremely Fast Compression algorithm
 brew "lz4"
-# Library for decimal floating point arithmetic
-brew "mpdecimal"
+# C++ lexer for extracting named exports from CommonJS modules
+brew "merve"
+# Library of byte handling functions extracted from Node.js core
+brew "nbytes"
 # Library for command-line editing
 brew "readline"
+# SIMD-accelerated C++ JSON parser
+brew "simdjson"
+# WASI syscall API built atop libuv
+brew "uvwasi"
 # General-purpose data compression with high compression ratio
 brew "xz"
 # Zstandard is a real-time compression algorithm
 brew "zstd"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
+# Apify command-line interface
+brew "apify-cli"
+# Macro processing language
+brew "m4"
+# Automatic configure script builder
+brew "autoconf"
+# Library for decimal floating point arithmetic
+brew "mpdecimal"
 # Official Amazon AWS command-line interface
 brew "awscli"
-# Generic-purpose lossless compression algorithm by Google
-brew "brotli"
 # Incredibly fast JavaScript runtime, bundler, test runner, and package manager
 brew "bun"
-# Asynchronous DNS library
-brew "c-ares"
 # Library for manipulating PNG images
 brew "libpng"
 # GNU internationalization (i18n) and localization (l10n) library
@@ -57,26 +79,6 @@ brew "emacs"
 brew "cask"
 # Manage your dotfiles across multiple diverse machines, securely
 brew "chezmoi"
-# C port of the HdrHistogram
-brew "hdrhistogram_c"
-# Portable Foreign Function Interface library
-brew "libffi"
-# HTTP/2 C Library
-brew "libnghttp2"
-# Multi-platform support library with a focus on asynchronous I/O
-brew "libuv"
-# Port of http_parser to llparse
-brew "llhttp"
-# C++ lexer for extracting named exports from CommonJS modules
-brew "merve"
-# Library of byte handling functions extracted from Node.js core
-brew "nbytes"
-# SIMD-accelerated C++ JSON parser
-brew "simdjson"
-# WASI syscall API built atop libuv
-brew "uvwasi"
-# Open-source, cross-platform JavaScript runtime environment
-brew "node"
 # Official CLI for the Cloudflare API and developer platform
 brew "cloudflare-cli"
 # AV1 decoder targeted to be small and fast

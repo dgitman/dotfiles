@@ -82,6 +82,13 @@ case $(date +%H) in
   *) echo "LinkedIn (Apify): not scheduled this hour (runs at 8, 11, 14, 17 and 20)" ;;
 esac
 
+echo "--- Fantastic.jobs career-site postings via Apify (direct links, once a day)"
+# fantastic-jobs/career-site-job-listing-api: employer career-site postings (Workday, iCIMS, SuccessFactors and more),
+# remote US plus Raleigh-Durham and NYC, agencies removed, last 24 h. About $0.012 a job, 60 jobs a day (~$22 a month).
+# The script runs itself once a day in the first hourly run from 8 AM and says "not due" otherwise.
+timeout -k 30 10m node data/automations/fantastic-jobs-daily.mjs --daily 2>&1 | tail -3
+[ ${pipestatus[1]} -eq 0 ] || fail "Fantastic.jobs career-site scan"
+
 # The full ATS directory sweep runs continuously in its own agent (career-ops-ats-sweep), not here.
 
 echo "--- career mail (read-only)"

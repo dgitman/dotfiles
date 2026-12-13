@@ -248,7 +248,7 @@ fi
 # Unmanaged dotfiles and ~/.config entries that might belong in chezmoi. The
 # names below were reviewed and are deliberately left out (caches, history,
 # per-Mac state, app-managed data).
-known_unmanaged='^(\.CFUserTextEncoding|\.DS_Store|\.Trash|\.bun|\.cache|\.claude\.json(\.backup.*)?|\.grokbot|\.homebrew|\.littlebird|\.mcp-apple-mail|\.npm|\.rbenv|\.swiftpm|\.viminfo|\.vscode|\.vscode-shared|\.zcompdump.*|\.zsh_history|\.zsh_sessions|\.lesshst|\.python_history|\.node_repl_history|\.wget-hsts|\.config/(1Password|browser-harness|browseruse|chezmoi|configstore))$'
+known_unmanaged='^(\.CFUserTextEncoding|\.DS_Store|\.Trash|\.bun|\.cache|\.claude\.json(\.backup.*|\.tmp\..*)?|\.grokbot|\.homebrew|\.littlebird|\.mcp-apple-mail|\.npm|\.rbenv|\.swiftpm|\.viminfo|\.vscode|\.vscode-shared|\.zcompdump.*|\.zsh_history|\.zsh_sessions|\.lesshst|\.python_history|\.node_repl_history|\.wget-hsts|\.amazon-order-history-mcp|\.bundle|\.claude-history-viewer|\.claude-server-commander|\.coderabbit|\.firecrawl|\.gemini|\.gnupg|\.gwscli|\.mcp-auth|\.n8n-cli|\.obsidian-cli\.sock|\.perplexity-local-browser\.sock|\.pymobiledevice3|\.strider|\.striderlabs|\.stripe|\.config/(1Password|browser-harness|browseruse|chezmoi|configstore|stripe|tripit|vercel-plugin))$'
 chezmoi managed --include=files,dirs,symlinks | awk -F/ '{print $1; if ($1 == ".config" && NF > 1) print $1 "/" $2}' |
   sort -u >"$scratch/managed"
 {

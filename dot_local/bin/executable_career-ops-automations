@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Hourly career-ops job: zero-token portal scan, mail checks, auto-skip backstop, backup.
+# Hourly career-ops job: zero-token portal scan (incl. Built In), Hacker News hiring thread, mail checks, auto-skip backstop, backup.
 # The daily liveness sweep, the weekly portal audit/list sort and the rolling full ATS sweep are separate agents:
 # career-ops-liveness, career-ops-weekly, career-ops-ats-sweep.
 # Run by the net.gitman.career-ops-automations LaunchAgent (chezmoi-managed). Never submits or messages anyone.
@@ -62,6 +62,11 @@ case ${pipestatus[1]} in
   124|137) fail "portal scan stopped after $SCAN_LIMIT" ;;
   *) fail "portal scan" ;;
 esac
+
+echo "--- Hacker News hiring thread"
+# The monthly "Ask HN: Who is hiring?" thread keeps growing for weeks, so check it every hour. One API call, zero tokens.
+timeout -k 30 5m node scan-hn.mjs 2>&1 | grep -E "Postings fetched|New offers|Skipped"
+[ ${pipestatus[1]} -eq 0 ] || fail "Hacker News scan"
 
 # The full ATS directory sweep runs continuously in its own agent (career-ops-ats-sweep), not here.
 

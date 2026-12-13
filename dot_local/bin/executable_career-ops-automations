@@ -69,6 +69,13 @@ echo "--- Welcome to the Jungle and Startup Jobs (direct links only)"
 timeout -k 30 10m node data/automations/wttj-direct.mjs 2>&1 | tail -3
 [ ${pipestatus[1]} -eq 0 ] || fail "WTTJ / Startup Jobs direct-link scan"
 
+echo "--- LinkedIn public search via Apify (direct links only; one-week trial from 2026-12-13)"
+# Public actor curious_coder/linkedin-jobs-scraper, no LinkedIn account. Roles posted since the last run are
+# looked up on the employer's own board; only that direct link is queued. About $0.001 per job, capped per run.
+# Skips itself when ~/.config/career-ops/apify-token is missing.
+timeout -k 30 10m node data/automations/linkedin-apify-direct.mjs 2>&1 | tail -3
+[ ${pipestatus[1]} -eq 0 ] || fail "LinkedIn (Apify) direct-link scan"
+
 # The full ATS directory sweep runs continuously in its own agent (career-ops-ats-sweep), not here.
 
 echo "--- career mail (read-only)"

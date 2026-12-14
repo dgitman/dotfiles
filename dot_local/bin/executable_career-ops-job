@@ -1,6 +1,7 @@
 #!/bin/zsh
 # One career-ops component per run:  career-ops-job <component>
-# Components: update, scan, wttj, linkedin-apify, fantastic-jobs, indeed, mail, auto-skip, backup.
+# The portal scan is not here: it is the dashboard's "Hourly portal scan" job, run by io.career-ops.scheduled-scan.
+# Components: update, wttj, linkedin-apify, fantastic-jobs, indeed, mail, auto-skip, backup.
 # Each has its own LaunchAgent, net.gitman.career-ops-<component> (chezmoi-managed). launchd never starts a second copy
 # of a label that is still running, and the components do not take the shared career-ops lock, so a slow one delays
 # only itself. Pipeline and tracker writers lock the file they change. Never submits or messages anyone.
@@ -28,18 +29,6 @@ job_update() {
   else
     echo "skipped: not on main, or tracked files are modified"
   fi
-}
-
-job_scan() {
-  echo "--- scan"
-  # A hung scan would block every later scan, so cap it. TERM at the limit, KILL 30s later if it is ignored.
-  SCAN_LIMIT=75m
-  timeout -k 30 "$SCAN_LIMIT" node scan.mjs --since 2 --quiet | sed -n '/scan-summary/,/→ Run/p' | grep -E "Total jobs|New offers|Duplicates|Filtered"
-  case ${pipestatus[1]} in
-    0) ;;
-    124|137) fail "portal scan stopped after $SCAN_LIMIT" ;;
-    *) fail "portal scan" ;;
-  esac
 }
 
 job_wttj() {

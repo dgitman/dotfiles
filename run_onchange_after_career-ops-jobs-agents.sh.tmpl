@@ -4,7 +4,6 @@ set -euo pipefail
 # Script: {{ include "dot_local/bin/executable_career-ops-job" | sha256sum }}
 # Plist template: {{ include ".chezmoitemplates/career-ops-job-plist" | sha256sum }}
 # update: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-update.plist.tmpl" | sha256sum }}
-# scan: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-scan.plist.tmpl" | sha256sum }}
 # wttj: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-wttj.plist.tmpl" | sha256sum }}
 # linkedin-apify: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-linkedin-apify.plist.tmpl" | sha256sum }}
 # fantastic-jobs: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-fantastic-jobs.plist.tmpl" | sha256sum }}
@@ -22,13 +21,14 @@ unload() {
         sleep 0.25
     done
 }
-# Retire the single hourly agent (and its earlier label) that these components replace.
-for old in net.gitman.career-ops-automations net.gitman.career-ops-daily; do
+# Retire the single hourly agent (and its earlier label) that these components replace, and the scan component,
+# which the dashboard scheduler now runs.
+for old in net.gitman.career-ops-automations net.gitman.career-ops-daily net.gitman.career-ops-scan; do
     unload "$old"
     rm -f "$HOME/Library/LaunchAgents/$old.plist"
 done
 rm -f "$HOME/.local/bin/career-ops-automations"
-for name in update scan wttj linkedin-apify fantastic-jobs indeed mail auto-skip backup; do
+for name in update wttj linkedin-apify fantastic-jobs indeed mail auto-skip backup; do
     label="net.gitman.career-ops-$name"
     plutil -lint "$HOME/Library/LaunchAgents/$label.plist"
     unload "$label"

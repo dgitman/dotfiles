@@ -1,0 +1,38 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+set -euo pipefail
+# Script: {{ include "dot_local/bin/executable_career-ops-job" | sha256sum }}
+# Plist template: {{ include ".chezmoitemplates/career-ops-job-plist" | sha256sum }}
+# update: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-update.plist.tmpl" | sha256sum }}
+# scan: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-scan.plist.tmpl" | sha256sum }}
+# wttj: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-wttj.plist.tmpl" | sha256sum }}
+# linkedin-apify: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-linkedin-apify.plist.tmpl" | sha256sum }}
+# fantastic-jobs: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-fantastic-jobs.plist.tmpl" | sha256sum }}
+# indeed: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-indeed.plist.tmpl" | sha256sum }}
+# mail: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-mail.plist.tmpl" | sha256sum }}
+# auto-skip: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-auto-skip.plist.tmpl" | sha256sum }}
+# backup: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-backup.plist.tmpl" | sha256sum }}
+mkdir -p "$HOME/Library/Logs"
+uid=$(id -u)
+unload() {
+    launchctl print "gui/$uid/$1" >/dev/null 2>&1 || return 0
+    launchctl bootout "gui/$uid/$1"
+    for ((attempt=0; attempt<40; attempt++)); do
+        launchctl print "gui/$uid/$1" >/dev/null 2>&1 || break
+        sleep 0.25
+    done
+}
+# Retire the single hourly agent (and its earlier label) that these components replace.
+for old in net.gitman.career-ops-automations net.gitman.career-ops-daily; do
+    unload "$old"
+    rm -f "$HOME/Library/LaunchAgents/$old.plist"
+done
+rm -f "$HOME/.local/bin/career-ops-automations"
+for name in update scan wttj linkedin-apify fantastic-jobs indeed mail auto-skip backup; do
+    label="net.gitman.career-ops-$name"
+    plutil -lint "$HOME/Library/LaunchAgents/$label.plist"
+    unload "$label"
+    launchctl enable "gui/$uid/$label"
+    launchctl bootstrap "gui/$uid" "$HOME/Library/LaunchAgents/$label.plist"
+done
+{{ end -}}

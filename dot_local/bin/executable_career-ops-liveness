@@ -1,9 +1,9 @@
 #!/bin/zsh
 # Daily career-ops job: posting liveness sweep, then zero-token company discovery (BuildList harvest,
 # recently funded companies, scanner-found companies resolved to ATS boards).
-# Run by the net.gitman.career-ops-liveness LaunchAgent (chezmoi-managed). Shares the hourly job's lock and log: it waits
-# up to 90 minutes for a running hourly job to finish and never runs alongside it; hourly runs skip while it holds the
-# lock. Never submits or messages anyone, and never writes portals.yml: discovery output goes to data/discovery/ for review.
+# Run by the net.gitman.career-ops-liveness LaunchAgent (chezmoi-managed). Shares a lock with the weekly job (it waits up
+# to 90 minutes for it) and appends to the same log as the career-ops-job components. Never submits or messages anyone,
+# and never writes portals.yml: discovery output goes to data/discovery/ for review.
 # Force a run now:  launchctl kickstart gui/$(id -u)/net.gitman.career-ops-liveness
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 ROOT="$HOME/Developer/public/career-ops"
@@ -12,7 +12,7 @@ cd "$ROOT" || exit 1
 exec >> "$LOG" 2>&1
 source "$HOME/.local/bin/career-ops-lock.zsh"
 if ! career_ops_lock "daily liveness sweep" 90; then
-  osascript -e 'display notification "Daily liveness sweep skipped: the hourly job ran past 90 minutes. See data/automations/daily.log" with title "career-ops Automation Error"' 2>/dev/null
+  osascript -e 'display notification "Daily liveness sweep skipped: the weekly job ran past 90 minutes. See data/automations/daily.log" with title "career-ops Automation Error"' 2>/dev/null
   exit 1
 fi
 trap career_ops_unlock EXIT

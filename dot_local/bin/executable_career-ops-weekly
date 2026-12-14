@@ -1,8 +1,7 @@
 #!/bin/zsh
-# Weekly career-ops jobs, split out of the hourly career-ops-automations job: the portal audit (reports newly broken
-# boards, edits nothing) and the list sort (order and inline tags only). Run by the net.gitman.career-ops-weekly
-# LaunchAgent (chezmoi-managed). Shares the hourly job's lock and log: it waits up to 90 minutes for a running job to
-# finish and never runs alongside one. Never submits or messages anyone.
+# Weekly career-ops jobs: the portal audit (reports newly broken boards, edits nothing) and the list sort (order and
+# inline tags only). Run by the net.gitman.career-ops-weekly LaunchAgent (chezmoi-managed). Shares a lock with the daily
+# liveness job (it waits up to 90 minutes for it). Never submits or messages anyone.
 # Force a run now:  launchctl kickstart gui/$(id -u)/net.gitman.career-ops-weekly
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 ROOT="$HOME/Developer/public/career-ops"

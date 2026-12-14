@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withPipelineLock } from '../../pipeline-lock.mjs';
 import { splitTrackerCells, extractCellUrl } from '../../tracker-parse.mjs';
 import { resolveAppliedDate, statusLogAppliedDates } from '../../followup-cadence.mjs';
 
@@ -78,7 +79,7 @@ function saveState(s) {
   renameSync(`${STATE}.tmp`, STATE);
 }
 
-function main() {
+async function main() {
   const pending = pendingItems(readFileSync(PIPELINE, 'utf8'));
   const trackerText = readFileSync(TRACKER, 'utf8');
   const rows = evaluatedRows(trackerText);
@@ -121,13 +122,17 @@ function main() {
   if (guarded) {
     console.log(`NOTIFY: ${fixableExpired.length + toReject.length} postings read as expired in one run; changed nothing (check the network or the ATS)`);
   } else {
-    let text = readFileSync(PIPELINE, 'utf8');
-    for (const item of pending.filter((p) => expired.includes(p.url))) {
-      const done = `- [x] ~~${item.url} | ${item.company} | ${item.role}~~ — posting expired (auto liveness check ${today})`;
-      console.log(`FIXED: pipeline ${item.company} | ${item.role} -> Processed (expired)`);
-      if (!DRY) text = text.replace(item.line, '').replace(/\n{3,}/g, '\n\n').replace(/\s*$/, '\n') + done + '\n';
-    }
-    if (!DRY && pending.some((p) => expired.includes(p.url))) writeFileSync(PIPELINE, text);
+    const gone = pending.filter((p) => expired.includes(p.url));
+    // Read and write under the pipeline lock: the scanners append to this file while this runs.
+    if (gone.length) await withPipelineLock(PIPELINE, () => {
+      let text = readFileSync(PIPELINE, 'utf8');
+      for (const item of gone) {
+        const done = `- [x] ~~${item.url} | ${item.company} | ${item.role}~~ — posting expired (auto liveness check ${today})`;
+        console.log(`FIXED: pipeline ${item.company} | ${item.role} -> Processed (expired)`);
+        if (!DRY) text = text.replace(item.line, '').replace(/\n{3,}/g, '\n\n').replace(/\s*$/, '\n') + done + '\n';
+      }
+      if (!DRY) writeFileSync(PIPELINE, text);
+    }, { timeoutMs: 60_000 });
     for (const row of rows.filter((x) => expired.includes(x.url))) {
       console.log(`FIXED: tracker #${row.num} ${row.company} | ${row.role} -> Discarded (posting closed)`);
       if (DRY) continue;
@@ -167,4 +172,4 @@ function main() {
   if (!DRY) saveState({ ...next, __appliedExpired: reportOnly.map((a) => a.url) });
 }
 
-try { main(); } catch (e) { console.error(`liveness sweep failed: ${e.message}`); process.exit(1); }
+try { await main(); } catch (e) { console.error(`liveness sweep failed: ${e.message}`); process.exit(1); }

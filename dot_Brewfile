@@ -205,7 +205,7 @@ brew "integromat/tap/make-cli", trusted: true
 cask "1password"
 # Command-line interface for 1Password
 cask "1password-cli"
-# Claude Code rate limits, context health, and token usage in your menu bar
+# Claude Code and Codex rate limits, context health and token usage
 cask "kylenesium/tap/aibattery", trusted: true
 # Application uninstaller
 cask "appcleaner"

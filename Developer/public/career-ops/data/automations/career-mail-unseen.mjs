@@ -15,17 +15,25 @@ const WINDOW = (existsSync(WINDOW_FILE) ? readFileSync(WINDOW_FILE, 'utf8').trim
 if (!/^\d+d$/.test(WINDOW)) { console.error(`bad window in career-mail-window: ${WINDOW}`); process.exit(2); }
 const QUERY = `label:Career newer_than:${WINDOW}`;
 const MAX_PAGES = 10; // 50 threads a page
+const RETRIES = 1;
+const RETRY_DELAY_MS = 15000;
 
 function searchThreads(pageToken) {
   const args = ['gmail', 'search_threads', '--query', QUERY, '--view', 'THREAD_VIEW_SUMMARY', '--pageSize', '50'];
   if (pageToken) args.push('--pageToken', pageToken);
   let out;
-  try {
-    out = execFileSync('gwscli', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024 });
-  } catch (error) {
-    const detail = String(error.stderr || error.stdout || '').trim().split('\n').slice(-3).join(' ') || `exit ${error.status ?? error.code ?? 'unknown'}`;
-    console.error(`gwscli gmail search_threads failed: ${detail}`);
-    process.exit(1);
+  // Retry once after a pause: a DNS blip or a transient server error should not raise the sign-in alert.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      out = execFileSync('gwscli', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024 });
+      break;
+    } catch (error) {
+      // Keep the whole message (stderr and stdout, whitespace collapsed, capped) so the log shows the real cause.
+      const detail = `${error.stderr || ''} ${error.stdout || ''}`.replace(/\s+/g, ' ').trim().slice(0, 2000) || `exit ${error.status ?? error.code ?? 'unknown'}`;
+      console.error(`gwscli gmail search_threads failed (attempt ${attempt}/${RETRIES + 1}): ${detail}`);
+      if (attempt > RETRIES) process.exit(1);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, RETRY_DELAY_MS);
+    }
   }
   const start = out.indexOf('{');
   if (start < 0) { console.error(`gwscli gmail search_threads returned no JSON: ${out.slice(0, 200)}`); process.exit(1); }

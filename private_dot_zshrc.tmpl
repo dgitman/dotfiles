@@ -13,11 +13,6 @@ typeset -U path fpath
 # CORE INTEGRATIONS & PATHS
 # ==============================================================================
 
-# Homebrew Core Initialization (Sets up PATH and paths automatically)
-if [ -x /opt/homebrew/bin/brew ]; then
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-fi
-
 # Homebrew Shell Completions Setup
 if type brew &>/dev/null; then
     fpath=("$(brew --prefix)/share/zsh/site-functions" $fpath)

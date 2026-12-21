@@ -32,7 +32,7 @@ brew "nbytes"
 # Library for command-line editing
 brew "readline"
 # SIMD-accelerated C++ JSON parser
-brew "simdjson", link: false
+brew "simdjson"
 # WASI syscall API built atop libuv
 brew "uvwasi"
 # General-purpose data compression with high compression ratio
@@ -247,6 +247,8 @@ cask "google-gemini"
 cask "grammarly-desktop"
 # AI-powered notepad for meetings
 cask "granola"
+# Command-line interface for Google Workspace
+cask "gwscli"
 # iPhone management application
 cask "imazing"
 # Spot and merge differences in text and image files or folders

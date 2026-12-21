@@ -32,7 +32,7 @@ brew "nbytes"
 # Library for command-line editing
 brew "readline"
 # SIMD-accelerated C++ JSON parser
-brew "simdjson"
+brew "simdjson", link: false
 # WASI syscall API built atop libuv
 brew "uvwasi"
 # General-purpose data compression with high compression ratio

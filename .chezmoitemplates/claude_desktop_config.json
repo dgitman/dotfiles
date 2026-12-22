@@ -161,7 +161,9 @@
                 "metadata": false,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
               "collapsed": false,
               "shown": true
@@ -178,10 +180,12 @@
                 "metadata": false,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
               "collapsed": true,
-              "shown": false
+              "shown": true
             },
             {
               "id": "cg-533bff2a-fe92-47fa-8af3-d016fe07b5fb",
@@ -195,9 +199,11 @@
                 "metadata": true,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
-              "collapsed": true,
+              "collapsed": false,
               "shown": true,
               "members": []
             },
@@ -213,7 +219,9 @@
                 "metadata": true,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
               "collapsed": false,
               "shown": true,
@@ -231,9 +239,11 @@
                 "metadata": true,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
-              "collapsed": true,
+              "collapsed": false,
               "shown": true,
               "members": []
             },
@@ -249,7 +259,9 @@
                 "metadata": true,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
               "collapsed": true,
               "shown": true,
@@ -267,7 +279,9 @@
                 "metadata": true,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
               "collapsed": true,
               "shown": true,
@@ -285,7 +299,9 @@
                 "metadata": true,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
               "collapsed": true,
               "shown": true,
@@ -303,7 +319,9 @@
                 "metadata": true,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
               "collapsed": true,
               "shown": true,
@@ -321,7 +339,9 @@
                 "metadata": true,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
               "collapsed": true,
               "shown": true,
@@ -339,7 +359,9 @@
                 "metadata": true,
                 "emptyGroups": false,
                 "sideChats": false,
-                "slack": true
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
               "collapsed": false,
               "shown": true,
@@ -356,8 +378,10 @@
               "show": {
                 "metadata": true,
                 "emptyGroups": false,
-                "sideChats": false,
-                "slack": true
+                "sideChats": true,
+                "slack": true,
+                "terminal": true,
+                "allRows": false
               },
               "collapsed": false,
               "shown": true

@@ -273,6 +273,8 @@ cask "sharefile"
 cask "slack"
 # Music streaming service
 cask "spotify"
+# Open-source media center
+cask "stremio"
 # Remote access and connectivity software focused on security
 cask "teamviewer"
 # File transfer application

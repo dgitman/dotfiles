@@ -8,6 +8,7 @@ set -euo pipefail
 # linkedin-apify: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-linkedin-apify.plist.tmpl" | sha256sum }}
 # fantastic-jobs: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-fantastic-jobs.plist.tmpl" | sha256sum }}
 # indeed: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-indeed.plist.tmpl" | sha256sum }}
+# hiringcafe: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-hiringcafe.plist.tmpl" | sha256sum }}
 # mail: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-mail.plist.tmpl" | sha256sum }}
 # auto-skip: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-auto-skip.plist.tmpl" | sha256sum }}
 # backup: {{ include "private_Library/LaunchAgents/net.gitman.career-ops-backup.plist.tmpl" | sha256sum }}
@@ -28,7 +29,7 @@ for old in net.gitman.career-ops-automations net.gitman.career-ops-daily net.git
     rm -f "$HOME/Library/LaunchAgents/$old.plist"
 done
 rm -f "$HOME/.local/bin/career-ops-automations"
-for name in update wttj linkedin-apify fantastic-jobs indeed mail auto-skip backup; do
+for name in update wttj linkedin-apify fantastic-jobs indeed hiringcafe mail auto-skip backup; do
     label="net.gitman.career-ops-$name"
     plutil -lint "$HOME/Library/LaunchAgents/$label.plist"
     unload "$label"

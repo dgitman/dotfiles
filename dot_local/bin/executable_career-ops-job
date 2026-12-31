@@ -1,7 +1,7 @@
 #!/bin/zsh
 # One career-ops component per run:  career-ops-job <component>
 # The portal scan is not here: it is the dashboard's "Hourly portal scan" job, run by io.career-ops.scheduled-scan.
-# Components: update, wttj, linkedin-apify, fantastic-jobs, indeed, hiringcafe, mail, auto-skip, backup.
+# Components: update, wttj, linkedin-apify, fantastic-jobs, indeed, mail, auto-skip, backup.
 # Each has its own LaunchAgent, net.gitman.career-ops-<component> (chezmoi-managed). launchd never starts a second copy
 # of a label that is still running, and the components do not take the shared career-ops lock, so a slow one delays
 # only itself. Pipeline and tracker writers lock the file they change. Never submits or messages anyone.
@@ -63,14 +63,6 @@ job_indeed() {
   # rows (no employer link) are skipped. About $0.005 a job, 80 jobs a day (~$12 a month). Runs once a day from 8 AM.
   timeout -k 30 15m node data/automations/indeed-daily.mjs --daily 2>&1 | tail -3
   [ ${pipestatus[1]} -eq 0 ] || fail "Indeed (Apify) scan"
-}
-
-job_hiringcafe() {
-  echo "--- HiringCafe public MCP server (direct links only, once a day)"
-  # Six searches (remote US, Raleigh, NYC), no account or cost. Each role is looked up on the employer's own board and
-  # only that link is queued; the rest go to data/discovery/hiringcafe-leads.md. Runs once a day from 8 AM.
-  timeout -k 30 10m node data/automations/hiringcafe-daily.mjs --daily 2>&1 | tail -3
-  [ ${pipestatus[1]} -eq 0 ] || fail "HiringCafe direct-link scan"
 }
 
 job_mail() {

@@ -137,9 +137,26 @@ job_backup() {
       # backup.mjs copies whole files (Drive refuses rsync's delta mode) and skips .env files and data/cache.
       # --include-contacts copies the contact files; backup.mjs refuses that for a Google Drive folder unless
       # --allow-synced-contacts says they may be uploaded (it still prints a warning).
-      CAREER_OPS_ROOT="$ROOT" node "$ROOT/backup.mjs" --dest "$DEST" --include-claude-memory \
-        --include-contacts --allow-synced-contacts \
-        && echo "backed up to Drive: $(du -sh "$DEST" | cut -f1)" || { echo "backup FAILED"; fail "backup"; }
+      # Drive keeps every replaced file in its trash for 30 days, so the big files that change every hour go once a
+      # day: with the first run of the day that copies them (so a sleeping Mac only delays them). Other runs hide them
+      # from backup.mjs, which has no exclude option. If the hiding ever stops working, they are copied, not lost.
+      DAILY_STAMP="$ROOT/data/automations/backup-daily-stamp"
+      TODAY=$(date +%F)
+      BACKUP_NODE_ARGS=()
+      BIG_FILES_DUE=1
+      if [ "$(cat "$DAILY_STAMP" 2>/dev/null)" = "$TODAY" ]; then
+        BIG_FILES_DUE=0
+        BACKUP_NODE_ARGS=(--import 'data:text/javascript,import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module"; import { join, resolve } from "node:path"; const root = process.env.CAREER_OPS_ROOT; const hide = new Set(["data/scan-history.tsv", "data/portal-health.tsv", "data/automations/daily.log"].map((f) => join(root, f))); const real = fs.readdirSync; fs.readdirSync = (dir, ...rest) => real(dir, ...rest).filter((e) => !hide.has(resolve(String(dir), String(e.name ?? e)))); syncBuiltinESMExports();')
+        echo "daily files already copied today: scan-history.tsv, portal-health.tsv, daily.log left out of this run"
+      fi
+      BACKUP_OUT=$(CAREER_OPS_ROOT="$ROOT" node "${BACKUP_NODE_ARGS[@]}" "$ROOT/backup.mjs" --dest "$DEST" --include-claude-memory \
+        --include-contacts --allow-synced-contacts ${BACKUP_DRY_RUN:+--dry-run} 2>&1); BACKUP_RC=$?
+      echo "$BACKUP_OUT"
+      if [ $BIG_FILES_DUE -eq 1 ] && echo "$BACKUP_OUT" | grep -q '^Copied ' \
+        && ! echo "$BACKUP_OUT" | grep -qE 'failed data/(scan-history\.tsv|portal-health\.tsv|automations/daily\.log)'; then
+        echo "$TODAY" > "$DAILY_STAMP"
+      fi
+      [ $BACKUP_RC -eq 0 ] && echo "backed up to Drive: $(du -sh "$DEST" | cut -f1)" || { echo "backup FAILED"; fail "backup"; }
     else
       echo "backup skipped: Drive folder not available"
     fi
